@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres-container
+    environment: 
+      POSTGRES_USER: postgres-user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: student 
+    ports:
+    - "5432:5432"
+    volumes:
+    - postgres_data:/var/lib/postgresql/data  
+    networks: 
+    - student
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: frontend:1.0
+    container_name: frontend
+    environment: 
+      BACKEND_URL: http://backend:8080
+    ports:
+    - "3000:80"
+    networks:
+    - student
+    depends_on:
+    - backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: backend:1.0
+    container_name: backend
+    environment:
+      APP_ENV: development 
+      SERVER_HOST: 0.0.0.0 
+      SERVER_PORT: 8080 
+      DB_DRIVER: postgres 
+      DB_HOST: postgres
+      DB_PORT: 5432 
+      DB_USER: postgres-user
+      DB_PASSWORD: password 
+      DB_NAME: student
+    networks:
+    - student
+    depends_on:
+    - postgres
+volumes:
+  postgres_data:
+networks:
+  student:
+    driver: bridge
