@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: institute
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: devopschenna/institute-backend:v1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - { name: APP_ENV,     value: production }
+            - { name: SERVER_HOST, value: "0.0.0.0" }
+            - { name: SERVER_PORT, value: "8080" }
+            - { name: DB_DRIVER,   value: postgres }
+            - { name: DB_HOST,     value: postgres }
+            - { name: DB_PORT,     value: "5432" }
+            - name: DB_USER
+              value: postgres-user
+            - name: DB_PASSWORD
+              value: password
+            - name: DB_NAME
+              value: student
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: institute
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+
