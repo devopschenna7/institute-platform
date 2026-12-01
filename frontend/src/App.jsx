@@ -318,7 +318,7 @@ function Home() {
               </p>
 
               <h2>
-                Explore Our Courses
+                Welcome to Codekerdos.Explore Our Courses.
               </h2>
 
               <p>
