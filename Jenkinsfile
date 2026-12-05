@@ -70,13 +70,13 @@ node{
      }
     }
     catch(e){
-        result = 'FAILURE'
+        currentBuild.result = 'FAILURE'
         throw e   
     }
     finally{
         emailext(
             to: 'codekerdos@gmail.com',
-            subject: '$DEFAULT_SUBJECT',
+            subject: "${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
             body: '$DEFAULT_CONTENT',
             attachLog: true
         )
