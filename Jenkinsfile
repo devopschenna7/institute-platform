@@ -77,7 +77,7 @@ node{
     finally{
         emailext(
             to: 'codekerdos@gmail.com',
-            subject: "${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+            subject: "${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.result}",
             body: '$DEFAULT_CONTENT',
             attachLog: true
         )
