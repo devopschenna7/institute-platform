@@ -250,9 +250,9 @@ function Home() {
             </div>
 
             <h1>
-              Build your skills.Join codekerdos.
+              Build your skills.
               <br />
-              Shape your future here.
+              Shape your future.
             </h1>
 
             <p>
