@@ -1,7 +1,6 @@
 node{
     def goHome = tool name: 'go-1.25', type: 'go'
     def nodeHome = tool name: 'node-24', type: 'nodejs'
-    def result = 'SUCCESS'
     env.PATH = "${goHome}/bin:${env.PATH}"
     env.PATH = "${nodeHome}/bin:${env.PATH}"
     try{
@@ -77,7 +76,7 @@ node{
     finally{
         emailext(
             to: 'codekerdos@gmail.com',
-            subject: "${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.result}",
+            subject: "${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
             body: '$DEFAULT_CONTENT',
             attachLog: true
         )
