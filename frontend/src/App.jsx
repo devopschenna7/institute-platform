@@ -252,7 +252,7 @@ function Home() {
             <h1>
               Build your skills.Join codekerdos.
               <br />
-              Shape your future.
+              Shape your future here.
             </h1>
 
             <p>
