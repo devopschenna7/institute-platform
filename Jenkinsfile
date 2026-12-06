@@ -35,6 +35,7 @@ node{
     }
     stage("docker build backend"){
         def tag = env.BUILD_NUMBER
+	sh "exit 1"
         sh "cd backend && docker build -t devopschenna/backend:${tag} ."
     }
     stage("push to registry"){
