@@ -62,8 +62,8 @@ node{
     stage("email notification"){
 	emailext(
             to: 'codekerdos@gmail.com',
-            subject: '"${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${currentBuild.currentResult}"',
-	    body: '"${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${currentBuild.currentResult} - Check console output at ${BUILD_URL} to view the results.',
+            subject: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+	    body: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${currentBuild.currentResult} - Check console output at ${env.BUILD_URL} to view the results.",
 	    attachLog: true
 
 	)
