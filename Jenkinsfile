@@ -1,0 +1,62 @@
+node{
+    def nodeHome = tool name: 'node-24', type: 'nodejs'
+    env.PATH = "${nodeHome}/bin:${env.PATH}"
+    def goHome = tool name: 'go-1.25', type: 'go'
+    env.PATH = "${goHome}/bin:${env.PATH}"
+    
+    stage("cloning the code"){
+        git branch: 'main', changelog: false, credentialsId: 'gitHubCreds', poll: false, url: 'https://github.com/devopschenna7/institute-platform.git'
+    }
+    stage("compile frontend"){
+       sh "cd frontend && npm ci && npm run build"
+    }
+    
+    stage("compile backend"){
+        sh """
+            cd backend
+            go build -o app ./cmd/api
+        """
+    }
+    stage("frontend unit test cases"){
+        sh """
+           cd frontend 
+           npm test -- --run
+        """
+    }
+    stage("backend unit test cases"){
+        sh """
+           cd backend 
+           go test ./...
+        """
+    }
+    stage("docker build frontend"){
+        def tag = env.BUILD_NUMBER
+        sh "cd frontend && docker build -t devopschenna/frontend:${tag} ."
+    }
+    stage("docker build backend"){
+        def tag = env.BUILD_NUMBER
+        sh "cd backend && docker build -t devopschenna/backend:${tag} ."
+    }
+    stage("push to registry"){
+        def tag = env.BUILD_NUMBER
+        withCredentials([usernamePassword(credentialsId: 'DockerCreds', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+            sh """
+                echo ${DOCKER_PASS} | docker login -u ${DOCKER_USER} --password-stdin
+                docker push ${DOCKER_USER}/frontend:${tag}
+                docker push ${DOCKER_USER}/backend:${tag}
+                docker logout
+            """
+       }
+    }
+    stage("deploy to dev"){
+        withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+          sh """ 
+              kubectl get nodes
+              kubectl -n institute set image deployment/frontend frontend=devopschenna/frontend:${env.BUILD_NUMBER}
+              kubectl -n institute set image deployment/backend backend=devopschenna/backend:${env.BUILD_NUMBER}
+              kubectl -n institute rollout status deployment/frontend
+              kubectl -n institute rollout status deployment/backend
+          """
+       }  
+    }
+}
