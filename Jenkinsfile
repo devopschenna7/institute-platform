@@ -68,6 +68,7 @@ node{
                     withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
                     sh """ 
                         kubectl get nodes
+                        sleep 300
                         kubectl -n institute set image deployment/frontend frontend=devopschenna/frontend:${env.BUILD_NUMBER}
                         kubectl -n institute set image deployment/backend backend=devopschenna/backend:${env.BUILD_NUMBER}
                         kubectl -n institute rollout status deployment/frontend
