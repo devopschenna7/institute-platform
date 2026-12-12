@@ -64,15 +64,18 @@ node{
         }
         stage("deploy to dev"){
             retry(3){
-                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
-                  sh """ 
-                      kubectl get nodes
-                      kubectl -n institute set image deployment/frontend frontend=devopschenna/frontend:${env.BUILD_NUMBER}
-                      kubectl -n institute set image deployment/backend backend=devopschenna/backend:${env.BUILD_NUMBER}
-                      kubectl -n institute rollout status deployment/frontend
-                      kubectl -n institute rollout status deployment/backend
-                  """
-                }  
+                timeout(time: 2, unit: 'MINUTES'){
+                    withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh """ 
+                        kubectl get nodes
+                        kubectl -n institute set image deployment/frontend frontend=devopschenna/frontend:${env.BUILD_NUMBER}
+                        kubectl -n institute set image deployment/backend backend=devopschenna/backend:${env.BUILD_NUMBER}
+                        kubectl -n institute rollout status deployment/frontend
+                        kubectl -n institute rollout status deployment/backend
+                    """
+                   }
+                }
+                  
             }
         }
         
