@@ -85,9 +85,14 @@ node{
         throw e
    }finally{
         sendNotification()
-        def tag = env.BUILD_NUMBER
-        sh " docker image prune -f "
-        sh "docker rmi ${DOCKER_USER}/frontend:${tag}  ${DOCKER_USER}/backend:${tag}"
+        try{
+            def tag = env.BUILD_NUMBER
+            sh " docker image prune -f "
+            sh "docker rmi ${DOCKER_USER}/frontend:${tag}  ${DOCKER_USER}/backend:${tag}"
+            cleanWs()
+        }catch(ignored){
+            echo "Cleanup is skipped: ${ignored.message}"
+        }
    }
 
 }
