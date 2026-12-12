@@ -41,14 +41,26 @@ node{
         }
         stage("push to registry"){
             def tag = env.BUILD_NUMBER
-            withCredentials([usernamePassword(credentialsId: 'DockerCreds', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
-                sh """
-                    echo ${DOCKER_PASS} | docker login -u ${DOCKER_USER} --password-stdin
-                    docker push ${DOCKER_USER}/frontend:${tag}
-                    docker push ${DOCKER_USER}/backend:${tag}
-                    docker logout
-                """
-           }
+            parallel(
+                "frotend image push": {
+                     withCredentials([usernamePassword(credentialsId: 'DockerCreds', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+                     sh """
+                         echo ${DOCKER_PASS} | docker login -u ${DOCKER_USER} --password-stdin
+                         docker push ${DOCKER_USER}/frontend:${tag}
+                         docker logout
+                     """
+                  }
+                },
+                "backend image push": {
+                     withCredentials([usernamePassword(credentialsId: 'DockerCreds', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+                     sh """
+                         echo ${DOCKER_PASS} | docker login -u ${DOCKER_USER} --password-stdin
+                         docker push ${DOCKER_USER}/backend:${tag}
+                         docker logout
+                     """
+                  }
+                }
+            )
         }
         stage("deploy to dev"){
             withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
