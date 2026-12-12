@@ -62,7 +62,7 @@ node{
         }
         
    }catch(e){
-
+        e.message()
         throw e
    }finally{
         stage("email notification"){
