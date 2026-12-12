@@ -1,6 +1,7 @@
 node{
     def nodeHome = tool name: 'node-24', type: 'nodejs'
     def goHome = tool name: 'go-1.25', type: 'go'
+    
     env.PATH = "${goHome}/bin:${nodeHome}/bin:${env.PATH}"
     
     try{ 
@@ -62,6 +63,7 @@ node{
         }
         
    }catch(e){
+        currentBuild.result = 'FAILURE'
         e.message()
         throw e
    }finally{
