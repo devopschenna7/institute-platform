@@ -1,7 +1,6 @@
 node{
     def nodeHome = tool name: 'node-24', type: 'nodejs'
     def goHome = tool name: 'go-1.25', type: 'go'
-
     env.PATH = "${goHome}/bin:${nodeHome}/bin:${env.PATH}"
     
     try{ 
@@ -36,7 +35,6 @@ node{
         }
         stage("docker build backend"){
             def tag = env.BUILD_NUMBER
-	    sh "exit 1"
             sh "cd backend && docker build -t devopschenna/backend:${tag} ."
         }
         stage("push to registry"){
