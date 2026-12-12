@@ -7,7 +7,7 @@ node{
         stage("cloning the code"){
             git branch: 'main', changelog: false, credentialsId: 'gitHubCreds', poll: false, url: 'https://github.com/devopschenna7/institute-platform.git'
         }
-        stage ("compiling code"){
+        stage("compiling code"){
             parallel(
                 "compile frontend": {
 
