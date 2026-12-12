@@ -7,15 +7,19 @@ node{
         stage("cloning the code"){
             git branch: 'main', changelog: false, credentialsId: 'gitHubCreds', poll: false, url: 'https://github.com/devopschenna7/institute-platform.git'
         }
-        stage("compile frontend"){
-           sh "cd frontend && npm ci && npm run build"
-        }
-        
-        stage("compile backend"){
-            sh """
-                cd backend
-                go build -o app ./cmd/api
-            """
+        stage ("compiling code"){
+            parallel(
+                "compile frontend": {
+
+                    sh "cd frontend && npm ci && npm run build"
+                },
+                "compile backend"{
+                    sh """
+                       cd backend
+                       go build -o app ./cmd/api
+                    """
+                }
+            )
         }
         stage("frontend unit test cases"){
             sh """
