@@ -1,7 +1,7 @@
 node{
     def nodeHome = tool name: 'node-24', type: 'nodejs'
     def goHome = tool name: 'go-1.25', type: 'go'
-    
+
     env.PATH = "${goHome}/bin:${nodeHome}/bin:${env.PATH}"
     
     try{ 
@@ -67,15 +67,27 @@ node{
         e.message()
         throw e
    }finally{
-        stage("email notification"){
-	    emailext(
-                to: 'codekerdos@gmail.com',
-                subject: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
-	        body: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${currentBuild.currentResult} - Check console output at ${env.BUILD_URL} to view the results.",
-	        attachLog: true
-    
-	    )
-       }
+        sendNotification()
    }
 
+}
+
+def sendNotification() {
+    def result = currentBuild.currentResult
+    def subject = "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${result}"
+    if(result == 'SUCCESS'){
+            emailext(
+                to: 'codekerdos@gmail.com',
+                subject: "${subject}",
+	            body: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${result} - Check console output at ${env.BUILD_URL} to view the results.",
+	            attachLog: true
+       	    )
+    } else{
+        emailext(
+                to: 'codekerdos@gmail.com',
+                subject: "${subject}",
+	            body: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${result} - Check console output at ${env.BUILD_URL} to view the results.",
+	            attachLog: true
+       	    )
+    }
 }
