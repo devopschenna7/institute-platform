@@ -7,24 +7,14 @@ node{
         stage("cloning the code"){
             git branch: 'main', changelog: false, credentialsId: 'gitHubCreds', poll: false, url: 'https://github.com/devopschenna7/institute-platform.git'
         }
-        stage("compiling code"){
-            parallel(
-                "compile frontend": {
-                    stage('frontend compile') {
-
-                    sh "cd frontend && npm ci && npm run build"
-                    }
-                },
-                "compile backend"{
-                    stage('backend compile'){
-                          sh """
-                           cd backend
-                           go build -o app ./cmd/api
-                           """
-                    }
-                    
-                }
-            )
+        stage('frontend compile') {
+            sh "cd frontend && npm ci && npm run build"
+         }
+        stage('backend compile'){
+            sh """
+             cd backend
+             go build -o app ./cmd/api
+             """
         }
         stage("frontend unit test cases"){
             sh """
@@ -38,13 +28,16 @@ node{
                go test ./...
             """
         }
-        stage("docker build frontend"){
+        stage("docker build"){
             def tag = env.BUILD_NUMBER
-            sh "cd frontend && docker build -t devopschenna/frontend:${tag} ."
-        }
-        stage("docker build backend"){
-            def tag = env.BUILD_NUMBER
-            sh "cd backend && docker build -t devopschenna/backend:${tag} ."
+            parallel(
+                "frontend image build":{
+                    sh "cd frontend && docker build -t devopschenna/frontend:${tag} ."
+                },
+                "backend image build":{
+                    sh "cd backend && docker build -t devopschenna/backend:${tag} ."
+                }
+            )
         }
         stage("push to registry"){
             def tag = env.BUILD_NUMBER
