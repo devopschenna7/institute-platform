@@ -86,6 +86,9 @@ node{
         throw e
    }finally{
         sendNotification()
+        def tag = env.BUILD_NUMBER
+        sh " docker image prune -f "
+        sh "docker rmi ${DOCKER_USER}/frontend:${tag}  ${DOCKER_USER}/backend:${tag}"
    }
 
 }
