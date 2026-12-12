@@ -10,14 +10,19 @@ node{
         stage("compiling code"){
             parallel(
                 "compile frontend": {
+                    stage('frontend compile') {
 
                     sh "cd frontend && npm ci && npm run build"
+                    }
                 },
                 "compile backend"{
-                    sh """
-                       cd backend
-                       go build -o app ./cmd/api
-                    """
+                    stage('backend compile'){
+                          sh """
+                           cd backend
+                           go build -o app ./cmd/api
+                           """
+                    }
+                    
                 }
             )
         }
