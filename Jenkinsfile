@@ -110,7 +110,9 @@ pipeline{
     post{
         always{
             script{
+               
                 sendNotification()
+                cleanWs()
             }
         }
     }
