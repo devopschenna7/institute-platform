@@ -90,6 +90,10 @@ pipeline{
             }
         }
         stage("deploy to dev"){
+            options{
+                retry(3)
+                timeout(time: 2, unit: 'MINUTES')
+            }
             steps{
                 withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
                     sh """ 
@@ -102,5 +106,32 @@ pipeline{
                }
             }
         }
+    }
+    post{
+        always{
+            script{
+                sendNotification()
+            }
+        }
+    }
+}
+
+def sendNotification() {
+    def result = currentBuild.currentResult
+    def subject = "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${result}"
+    if(result == 'SUCCESS'){
+            emailext(
+                to: 'codekerdos@gmail.com',
+                subject: "${subject}",
+	            body: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${result} - Check console output at ${env.BUILD_URL} to view the results.",
+	            attachLog: true
+       	    )
+    } else{
+        emailext(
+                to: 'codekerdos@gmail.com',
+                subject: "${subject}",
+	            body: "${env.JOB_NAME} - BUILD # ${env.BUILD_NUMBER} - ${result} - Check console output at ${env.BUILD_URL} to view the results.",
+	            attachLog: true
+       	    )
     }
 }
