@@ -43,5 +43,16 @@ pipeline{
                 """
             }
         }
+        stage("docker build"){
+            parallel{
+                stage("frontend image build"){
+                    steps{
+                        sh "cd frontend && docker build -t devopschenna/frontend:${tag} ."
+                    }
+                }
+            }
+
+
+        }
     }
 }
