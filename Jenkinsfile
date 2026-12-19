@@ -10,5 +10,14 @@ pipeline{
                 git branch: 'main', changelog: false, credentialsId: 'gitHubCreds', poll: false, url: 'https://github.com/devopschenna7/institute-platform.git'
             }
         }
+        stage("compile frontend"){
+            steps{
+                sh """
+                   cd frontend 
+                   npm ci 
+                   npm run build
+                """
+            }
+        }
     }
 }
