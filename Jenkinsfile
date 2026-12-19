@@ -4,6 +4,9 @@ pipeline{
        nodejs 'node-24'
        go 'go-1.25'
     }
+    environment{
+        TAG = "${env.BUILD_NUMBER}"
+    }
     stages{
         stage("cloning the code"){
             steps{
@@ -47,7 +50,12 @@ pipeline{
             parallel{
                 stage("frontend image build"){
                     steps{
-                        sh "cd frontend && docker build -t devopschenna/frontend:${tag} ."
+                        sh "cd frontend && docker build -t devopschenna/frontend:${TAG} ."
+                    }
+                }
+                stage("backend image build"){
+                    steps{
+                        sh "cd backend && docker build -t devopschenna/backend:${TAG} ."
                     }
                 }
             }
