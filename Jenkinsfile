@@ -19,5 +19,13 @@ pipeline{
                 """
             }
         }
+        stage("compile backend"){
+            steps{
+                sh """
+                   cd backend
+                   go build -o app ./cmd/api
+                """
+            }
+        }
     }
 }
