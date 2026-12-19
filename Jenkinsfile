@@ -1,4 +1,4 @@
-Pipeline{
+pipeline{
     agent any 
     tools {
        nodejs 'node-24'
