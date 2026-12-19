@@ -4,6 +4,9 @@ pipeline{
        nodejs 'node-24'
        go 'go-1.25'
     }
+    triggers {
+       githubPush()
+    }
     environment{
         TAG = "${env.BUILD_NUMBER}"
     }
