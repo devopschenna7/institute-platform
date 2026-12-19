@@ -27,5 +27,21 @@ pipeline{
                 """
             }
         }
+        stage("frontend unit test cases"){
+            steps{
+                sh """
+                  cd frontend 
+                  npm test -- --run
+                """
+            }
+        }
+        stage("Backend unit test cases"){
+            steps{
+                sh """
+                   cd backend 
+                   go test ./...
+                """
+            }
+        }
     }
 }
