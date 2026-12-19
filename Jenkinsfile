@@ -89,5 +89,18 @@ pipeline{
                 }
             }
         }
+        stage("deploy to dev"){
+            steps{
+                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh """ 
+                        kubectl get nodes
+                        kubectl -n institute set image deployment/frontend frontend=devopschenna/frontend:${TAG}
+                        kubectl -n institute set image deployment/backend backend=devopschenna/backend:${TAG}
+                        kubectl -n institute rollout status deployment/frontend
+                        kubectl -n institute rollout status deployment/backend
+                    """
+               }
+            }
+        }
     }
 }
