@@ -1,6 +1,6 @@
 pipeline{
     agent {
-        label 'linux'
+        label 'linux && team01'
     } 
     tools {
        nodejs 'node-24'
