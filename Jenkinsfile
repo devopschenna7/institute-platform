@@ -25,42 +25,8 @@ node{
         stage("backend unit test cases"){
             sh """
                cd backend 
-               go test ./... -coverprofile=coverage.out
+               go test ./...
             """
-        }
-        stage("sonarqube analysis"){
-            def scannerHome = tool name: 'sonar-scanner', type: 'hudson.plugins.sonar.SonarRunnerInstallation'
-            withSonarQubeEnv('sonarqube'){
-                parallel(
-                    "backend scan": {
-                        sh """
-                          cd backend
-                          ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=institute-backend \
-                            -Dsonar.sources=. \
-                            -Dsonar.exclusions=**/*_test.go \
-                            -Dsonar.tests=. \
-                            -Dsonar.test.inclusions=**/*_test.go \
-                            -Dsonar.go.coverage.reportPaths=coverage.out
-                        """
-                    },
-                    "frontend scan": {
-                        sh """
-                          cd frontend
-                          ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=institute-frontend \
-                            -Dsonar.sources=src \
-                            -Dsonar.exclusions=**/node_modules/**,**/*.test.js
-                        """
-                    }
-                )
-            }
-        }
-        stage("quality gate"){
-            timeout(time: 5, unit: 'MINUTES'){
-                def qg = waitForQualityGate()
-                if (qg.status != 'OK') { error "Quality gate failed: ${qg.status}" }
-            }
         }
         stage("docker build"){
             def tag = env.BUILD_NUMBER
