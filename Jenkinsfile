@@ -45,6 +45,12 @@ node{
             """
            }
         }
+        stage("quality gate"){
+          timeout(time: 5, unit: 'MINUTES'){
+             def qg = waitForQualityGate()
+            if (qg.status != 'OK') { error "Quality gate failed: ${qg.status}" }
+          }
+        }
         stage("docker build"){
             def tag = env.BUILD_NUMBER
             parallel(
