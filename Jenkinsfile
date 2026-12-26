@@ -25,7 +25,7 @@ node{
         stage("backend unit test cases"){
             sh """
                cd backend 
-               go test ./...
+               go test ./... -coverprofile=coverage.out
             """
         }
         stage("sonarqube analysis"){
@@ -39,7 +39,8 @@ node{
                 -Dsonar.sources=. \
                 -Dsonar.exclusions=**/*_test.go \
                 -Dsonar.tests=. \
-                -Dsonar.test.inclusions=**/*_test.go
+                -Dsonar.test.inclusions=**/*_test.go \
+                -Dsonar.go.coverage.reportPaths=coverage.out
 
             """
            }
