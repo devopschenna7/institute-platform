@@ -35,7 +35,7 @@ node{
 
                 cd backend
                 ${scannerHome}/bin/sonar-scanner \
-                -Dsonar.projectkey=institute-backend \
+                -Dsonar.projectKey=institute-backend \
                 -Dsonar.sources=. \
                 -Dsonar.exclusions=**/*_test.go \
                 -Dsonar.tests=. \
