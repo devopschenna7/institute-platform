@@ -28,6 +28,20 @@ node{
                go test ./...
             """
         }
+        stage("sonarqube analysis"){
+            def scannerHome = tool name: 'sonar-scanner', type: 'hudson.plugins.sonar.SonarRunnerInstallation'
+            sh """
+
+                cd backend
+                ${scannerHome}/bin/sonar-scanner \
+                -Dsonar.projectkey=institute-backend \
+                -Dsonar.sources=. \
+                -Dsonar.exclusions=**/*_test.go \
+                -Dsonar.tests=. \
+                -Dsonar.test.inclusions=**/*_test.go
+
+            """
+        }
         stage("docker build"){
             def tag = env.BUILD_NUMBER
             parallel(
