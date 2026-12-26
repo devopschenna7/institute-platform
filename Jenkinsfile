@@ -30,6 +30,7 @@ node{
         }
         stage("sonarqube analysis"){
             def scannerHome = tool name: 'sonar-scanner', type: 'hudson.plugins.sonar.SonarRunnerInstallation'
+           withSonarQubeEnv('sonarqube'){
             sh """
 
                 cd backend
@@ -41,6 +42,7 @@ node{
                 -Dsonar.test.inclusions=**/*_test.go
 
             """
+           }
         }
         stage("docker build"){
             def tag = env.BUILD_NUMBER
