@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: devopschenna/institute-backend:v1.0
+          image: devopschenna/institute-backend:71
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

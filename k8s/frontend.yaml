@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: devopschenna/institute-frontend:v1.0
+          image: devopschenna/institute-frontend:71
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
